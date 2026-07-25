@@ -1,0 +1,291 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mrp_location_custom
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 15.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 13:08+0000\n"
+"PO-Revision-Date: 2026-12-17 13:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_mrp_production__allow_close_with_leftovers
+msgid "Allow closing with components left"
+msgstr "Permitir cerrar con componentes restantes"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_picking_type__component_transfer_type_id
+msgid "Component Transfer Type"
+msgstr "Tipo de operación para transferir componentes"
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid "Components left in the custom locations"
+msgstr "Componentes restantes en las ubicaciones personalizadas"
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid "Custom location %(location)s for manufacturing order %(order)s"
+msgstr ""
+"Ubicación personalizada %(location)s para orden de fabricación %(order)s"
+
+#. module: mrp_location_custom
+#: model_terms:ir.ui.view,arch_db:mrp_location_custom.mrp_production_form_view
+msgid "Custom route"
+msgstr "Ruta personalizada"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_mrp_production__custom_route_id
+msgid "Custom route for this MO"
+msgstr "Ruta personalizada para esta orden de fabricación"
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid "Custom source location"
+msgstr "Ubicación fuente personalizada"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_picking_type__mrp_custom_src_location
+msgid "Custom source location per manufacturing order"
+msgstr "Ubicación fuente personalizada por orden de fabricación"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_mrp_production__custom_pre_prod_location_id
+msgid ""
+"First custom location of the order: the components are sent here from the "
+"main stock."
+msgstr ""
+"Primer ubicación personalizada de la orden: los componentes se envían aquí "
+"desde el stock principal."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_mrp_production__allow_close_with_leftovers
+msgid ""
+"If checked, the order can be closed even if components remain in its custom "
+"locations. Only managers can change it."
+msgstr ""
+"Si está marcado, la orden puede cerrarse incluso si los componentes "
+"permanecen en sus ubicaciones personalizadas. Solo los gerentes pueden "
+"cambiarlo."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields.selection,name:mrp_location_custom.selection__stock_location__mrp_step__in_process
+msgid "In process"
+msgstr "En proceso"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_mrp_production__custom_in_process_location_id
+msgid "In-Process location"
+msgstr "Ubicación en proceso"
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_stock_location
+msgid "Inventory Locations"
+msgstr "Ubicaciones de inventario"
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_stock_location_route
+msgid "Inventory Routes"
+msgstr "Rutas de inventario"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_picking_type__is_pbm_manufacture_type
+msgid "Is PBM Manufacture Type"
+msgstr "Es tipo de fabricación PBM"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_mrp_production__custom_location_src_id
+msgid ""
+"Last custom location of the order and source location of its components. "
+"Generated automatically on creation when the operation type has \"Custom "
+"source location per manufacturing order\" enabled."
+msgstr ""
+"Última ubicación personalizada de la orden y ubicación fuente de sus "
+"componentes. Generado automáticamente al crear cuando el tipo de operación "
+"tiene habilitado \"Ubicación fuente personalizada por orden de "
+"fabricación\"."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_location__production_id
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_location_route__production_id
+msgid "Manufacturing Order"
+msgstr "Orden de fabricación"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_location__mrp_step
+#: model:ir.model.fields,field_description:mrp_location_custom.field_stock_picking__mrp_step
+msgid "Manufacturing Step"
+msgstr "Paso de fabricación"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_stock_location__production_id
+msgid "Manufacturing order this temporary location was created for."
+msgstr "Orden de fabricación para la cual se creó esta ubicación temporal."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_stock_location_route__production_id
+msgid "Manufacturing order this temporary route was created for."
+msgstr "Orden de fabricación para la cual se creó esta ruta temporal."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid "New manufacturing order"
+msgstr "Nueva orden de fabricación"
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"On save, dedicated Pre-Production locations will be created automatically "
+"for this order under warehouse \"%s\"."
+msgstr ""
+"Al guardar, se crearán automáticamente ubicaciones de Pre-Producción "
+"dedicadas para esta orden bajo el almacén \"%s\"."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"On save, the custom locations of this order will be archived (provided they "
+"hold no stock) and the source location restored."
+msgstr ""
+"Al guardar, las ubicaciones personalizadas de esta orden se archivarán "
+"(siempre que no contengan stock) y se restaurará la ubicación fuente."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields.selection,name:mrp_location_custom.selection__stock_location__mrp_step__pending_relocate
+msgid "Pending relocation"
+msgstr "Pendiente de reubicación"
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_stock_picking_type
+msgid "Picking Type"
+msgstr "Tipo de operación"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_mrp_production__custom_location_src_id
+msgid "Post-Prod-Check location (source)"
+msgstr "Post-Prod-Check ubicación (fuente)"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields.selection,name:mrp_location_custom.selection__stock_location__mrp_step__post_prod
+msgid "Post-Production"
+msgstr "Post-Producción"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,field_description:mrp_location_custom.field_mrp_production__custom_pre_prod_location_id
+msgid "Pre-Prod-Check location"
+msgstr "Pre-Prod-Check ubicación"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields.selection,name:mrp_location_custom.selection__stock_location__mrp_step__pre_prod
+msgid "Pre-Production"
+msgstr "Pre-Producción"
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_mrp_production
+msgid "Production Order"
+msgstr "Orden de producción"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_mrp_production__custom_in_process_location_id
+msgid ""
+"Second custom location of the order: the components wait here while they are"
+" physically manufactured."
+msgstr ""
+"Segunda ubicación personalizada de la orden: los componentes esperan aquí "
+"mientras se fabrican físicamente."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"The manufacturing order cannot be closed because there are still components in its custom locations. Move or return them, or ask a manager to allow closing with components left.\n"
+"\n"
+"%s"
+msgstr ""
+"La orden de fabricación no puede cerrarse porque todavía hay componentes en sus ubicaciones personalizadas. Muévelos o devuélvelos, o pide a un gerente que permita cerrar con componentes restantes.\n"
+"\n"
+"%s"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_stock_picking_type__component_transfer_type_id
+msgid ""
+"The operation type used to transfer components from the warehouse to the manufacturing order source location.\n"
+"\n"
+"Only applicable to manufacturing operation types in warehouses configured with two or three-step manufacturing (pbm / pbm_sam)."
+msgstr ""
+"El tipo de operación utilizado para transferir componentes desde el almacén a la ubicación fuente de la orden de fabricación.\n"
+"\n"
+"Solo aplicable a tipos de operación de fabricación en almacenes configurados con fabricación de dos o tres pasos (pbm / pbm_sam). Deshabilitado automáticamente si los pasos de fabricación del almacén cambian."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"The warehouse has changed. On save, the current custom locations will be "
+"archived and new ones will be created under \"%s\"."
+msgstr ""
+"El almacén ha cambiado. Al guardar, las ubicaciones personalizadas actuales "
+"se archivarán y se crearán nuevas bajo \"%s\"."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"The work orders of %(order)s cannot start until at least one component has "
+"been delivered in the step \"%(step)s\"."
+msgstr ""
+"Las órdenes de trabajo de %(order)s no pueden comenzar hasta que al menos un"
+" componente haya sido entregado en el paso \"%(step)s\"."
+
+#. module: mrp_location_custom
+#: code:addons/mrp_location_custom/models/mrp_production.py:0
+#, python-format
+msgid ""
+"These custom locations could not be archived because they still hold "
+"components:"
+msgstr ""
+"Estas ubicaciones personalizadas no pudieron ser archivadas porque todavía "
+"contienen componentes:"
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_stock_picking
+msgid "Transfer"
+msgstr "Albarán"
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_mrp_production__custom_route_id
+msgid "When a MO has custom locations, a custom route is required as well."
+msgstr ""
+"Cuando una orden de fabricación tiene ubicaciones personalizadas, también se"
+" requiere una ruta personalizada."
+
+#. module: mrp_location_custom
+#: model:ir.model.fields,help:mrp_location_custom.field_stock_picking_type__mrp_custom_src_location
+msgid ""
+"When enabled, each new manufacturing order created with this operation type will automatically generate a child location under the warehouse Pre-Production area, assigned as the exclusive source location for that order.\n"
+"\n"
+"Only applicable to manufacturing operation types in warehouses configured with two or three-step manufacturing (pbm / pbm_sam). Automatically disabled if the warehouse manufacturing steps change."
+msgstr ""
+"Cuando está habilitado, cada nueva orden de fabricación creada con este tipo de operación generará automáticamente una ubicación hija bajo el área de Pre-Producción del almacén, asignada como la ubicación fuente exclusiva para esa orden.\n"
+"\n"
+"Solo aplicable a tipos de operación de fabricación en almacenes configurados con fabricación de dos o tres pasos (pbm / pbm_sam). Deshabilitado automáticamente si los pasos de fabricación del almacén cambian."
+
+#. module: mrp_location_custom
+#: model:ir.model,name:mrp_location_custom.model_mrp_workorder
+msgid "Work Order"
+msgstr "Orden de trabajo"
