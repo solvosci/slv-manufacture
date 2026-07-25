@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_picking_type_form" model="ir.ui.view">
+        <field name="name">stock.picking.type.form (in mrp_location_custom)</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.view_picking_type_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='default_location_src_id']" position="after">
+                <field name="is_pbm_manufacture_type" invisible="1"/>
+                <field
+                    name="mrp_custom_src_location"
+                    attrs="{
+                        'invisible': [('is_pbm_manufacture_type', '=', False)],
+                        'readonly':  [('is_pbm_manufacture_type', '=', False)]
+                    }"
+                    widget="boolean_toggle"
+                />
+                <field name="component_transfer_type_id"
+                    attrs="{
+                        'invisible': [('mrp_custom_src_location', '=', False)],
+                    }"
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
