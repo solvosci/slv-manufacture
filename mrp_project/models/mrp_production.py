@@ -8,13 +8,10 @@ from odoo.exceptions import ValidationError
 class ManufactureOrder(models.Model):
     _inherit = "mrp.production"
 
+    #This field is deprecated but not removed yet to minimize the impact on existing customizations.
+    # It will be removed in future versions.
     project_sequence = fields.Integer(string='Sequence')
     project_id = fields.Many2one('project.project')
-
-    @api.onchange("project_id")
-    def _onchange_project_id(self):
-        if not self.project_id:
-            self.project_sequence = 0
 
     def _assign_project_to_children(self):
         self.ensure_one()
