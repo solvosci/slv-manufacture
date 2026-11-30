@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="mrp_production_form_view" model="ir.ui.view">
+        <field name="name">mrp.production.form (in mrp_production_change_product)</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_open_change_product_wizard"
+                    type="object"
+                    string="Change Product"
+                    attrs="{'invisible': [('state', '!=', 'to_close')]}"
+                    groups="mrp.group_mrp_manager"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
