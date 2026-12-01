@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="mrp_production_change_product_form_view" model="ir.ui.view">
+        <field name="name">mrp.production.change.product.form</field>
+        <field name="model">mrp.production.change.product</field>
+        <field name="arch" type="xml">
+            <form string="Change Product">
+                <div class="alert alert-info" role="alert">
+                    Only the finished product, the bill of materials, the finished product move and its chained moves are updated. Components are not modified. The produced lot, if any, is moved to the new product.
+                </div>
+                <group>
+                    <group>
+                        <field name="production_id" options="{'no_open': True}" />
+                        <field name="old_product_id" options="{'no_open': True}" />
+                    </group>
+                    <group>
+                        <field name="company_id" invisible="1" />
+                        <field name="product_uom_category_id" invisible="1" />
+                        <field name="new_product_tmpl_id" invisible="1" />
+                        <field
+                            name="new_product_id"
+                            options="{'no_create': True}"
+                            domain="[('type', 'in', ['product', 'consu']), ('uom_id.category_id', '=', product_uom_category_id), ('id', '!=', old_product_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+                        />
+                        <field
+                            name="bom_id"
+                            options="{'no_create': True}"
+                            domain="[('type', '=', 'normal'), '|', ('product_id', '=', new_product_id), '&amp;', ('product_id', '=', False), ('product_tmpl_id', '=', new_product_tmpl_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+                        />
+                        <field name="log_in_chatter" />
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" />
+                    <button special="cancel" string="Cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
