@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import html_escape
 
 _CUSTOM_LOCATION_STEPS = {
     'custom_pre_prod_location_id': 'pre_prod',
@@ -36,19 +37,18 @@ class MrpProduction(models.Model):
         ),
     )
     custom_route_id = fields.Many2one(
-        comodel_name="stock.location.route",
-        string="Custom route for this MO",
+        comodel_name='stock.location.route',
+        string='Custom route for this MO',
         copy=False,
-        help="When a MO has custom locations, a custom route is required as well.",
+        help='When a MO has custom locations, a custom route is required as well.',
     )
 
     # -------------------------------------------------------------------------
-    # Helpers
+    # Warehouse and operation type
     # -------------------------------------------------------------------------
 
     def _get_warehouse_pbm_location(self):
-        """Return the Pre-Production location (pbm_loc_id) of the warehouse
-        linked to this order's operation type, or False if not applicable."""
+        """Pre-Production location of the warehouse of the operation type."""
         self.ensure_one()
         warehouse = self.picking_type_id.warehouse_id
         if warehouse and warehouse.pbm_loc_id:
@@ -56,7 +56,6 @@ class MrpProduction(models.Model):
         return False
 
     def _picking_type_uses_custom_location(self):
-        """Return True if the current operation type requires custom locations."""
         self.ensure_one()
         return bool(self.picking_type_id.mrp_custom_src_location)
 
@@ -64,46 +63,6 @@ class MrpProduction(models.Model):
         self.ensure_one()
         picking_type = self.picking_type_id
         return picking_type.default_location_src_id or picking_type.warehouse_id.lot_stock_id
-
-    def _is_foreign_custom_location(self, location):
-        """True if the location was created for another manufacturing order."""
-        self.ensure_one()
-        return bool(location.production_id) and location.production_id != self
-
-    def _reset_foreign_custom_locations(self):
-        """An order must not use the temporary locations of another order, which is
-        what happens when it is duplicated from one that had them."""
-        for production in self:
-            if production._is_foreign_custom_location(production.location_src_id):
-                production.location_src_id = production._get_default_src_location()
-            moves = production.move_raw_ids.filtered(
-                lambda m: m.state == 'draft'
-                and production._is_foreign_custom_location(m.location_id)
-            )
-            moves.write({'location_id': production.location_src_id.id})
-
-    def _get_workorder_start_step(self):
-        """Step whose transfer must have delivered components before the work
-        orders of the order can start."""
-        return 'in_process'
-
-    def _check_workorders_can_start(self):
-        for production in self.filtered('custom_location_src_id'):
-            if not production.procurement_group_id:
-                continue
-            step = production._get_workorder_start_step()
-            delivered = self.env['stock.move.line'].sudo().search_count([
-                ('picking_id.group_id', '=', production.procurement_group_id.id),
-                ('picking_id.mrp_step', '=', step),
-                ('state', '=', 'done'),
-                ('qty_done', '>', 0),
-            ])
-            if not delivered:
-                label = dict(self.env['stock.location']._fields['mrp_step'].selection)[step]
-                raise UserError(_(
-                    'The work orders of %(order)s cannot start until at least one '
-                    'component has been delivered in the step "%(step)s".'
-                ) % {'order': production.name, 'step': label})
 
     # -------------------------------------------------------------------------
     # Custom locations
@@ -131,8 +90,8 @@ class MrpProduction(models.Model):
         return locations
 
     def _create_custom_locations(self):
-        """Create the custom locations under pbm_loc_id and return the values
-        to write on the order, or an empty dict if not applicable."""
+        """Create the custom locations and return the values to write on the
+        order, or an empty dict if not applicable."""
         self.ensure_one()
         pbm_location = self._get_warehouse_pbm_location()
         if not pbm_location:
@@ -148,7 +107,9 @@ class MrpProduction(models.Model):
                 'company_id': self.company_id.id,
                 'production_id': self.id,
                 'mrp_step': _CUSTOM_LOCATION_STEPS[field_name],
-                'comment': _(...),
+                'comment': _(
+                    'Custom location %(location)s for manufacturing order %(order)s'
+                ) % {'location': name, 'order': self.name},
             }).id
         vals['location_src_id'] = vals['custom_location_src_id']
         return vals
@@ -166,9 +127,48 @@ class MrpProduction(models.Model):
                 production.write(vals)
                 production._update_draft_raw_moves_location()
 
+    def _unset_custom_locations(self):
+        """Archive the custom locations and restore the default source location."""
+        for production in self:
+            production._archive_custom_locations()
+            default_src = production._get_default_src_location()
+            vals = {
+                field_name: False
+                for field_name, _prefix in production._get_custom_location_specs()
+            }
+            if default_src:
+                vals['location_src_id'] = default_src.id
+            production.write(vals)
+            production._update_draft_raw_moves_location()
+
+    # -------------------------------------------------------------------------
+    # Locations of other orders (duplicated orders)
+    # -------------------------------------------------------------------------
+
+    def _is_foreign_custom_location(self, location):
+        """True if the location was created for another manufacturing order."""
+        self.ensure_one()
+        return bool(location.production_id) and location.production_id != self
+
+    def _reset_foreign_custom_locations(self):
+        """An order must not use the temporary locations of another one, which is
+        what happens when it is duplicated from an order that had them."""
+        for production in self:
+            if production._is_foreign_custom_location(production.location_src_id):
+                production.location_src_id = production._get_default_src_location()
+            moves = production.move_raw_ids.filtered(
+                lambda m: m.state == 'draft'
+                and production._is_foreign_custom_location(m.location_id)
+            )
+            moves.write({'location_id': production.location_src_id.id})
+
+    # -------------------------------------------------------------------------
+    # Archiving and leftovers
+    # -------------------------------------------------------------------------
+
     def _archive_custom_locations(self):
-        """Archive the custom locations that are empty and return the quants
-        left in the others."""
+        """Archive the empty custom locations and return the quants left in the
+        others."""
         leftovers = self.env['stock.quant']
         for production in self:
             locations = production._get_custom_locations().filtered('active')
@@ -177,17 +177,45 @@ class MrpProduction(models.Model):
                 ('quantity', '!=', 0),
             ])
             (locations - quants.location_id).sudo().write({'active': False})
+            if quants:
+                production._post_leftovers_message(quants)
             leftovers |= quants
         return leftovers
 
-    def _get_leftovers_notification(self, quants):
-        lines = []
+    def _get_leftovers_by_location(self, quants):
+        """{location: ['Product [lot]: qty uom', ...]}"""
+        result = {}
         for location in quants.location_id:
-            components = ', '.join(
-                '%s (%g %s)' % (q.product_id.display_name, q.quantity, q.product_uom_id.name)
-                for q in quants.filtered(lambda q: q.location_id == location)
+            result[location] = [
+                '%s%s: %g %s' % (
+                    quant.product_id.display_name,
+                    ' [%s]' % quant.lot_id.name if quant.lot_id else '',
+                    quant.quantity,
+                    quant.product_uom_id.name,
+                )
+                for quant in quants.filtered(lambda q: q.location_id == location)
+            ]
+        return result
+
+    def _post_leftovers_message(self, quants):
+        self.ensure_one()
+        items = ''.join(
+            '<li><b>%s</b><ul>%s</ul></li>' % (
+                html_escape(location.display_name),
+                ''.join('<li>%s</li>' % html_escape(line) for line in lines),
             )
-            lines.append('%s: %s' % (location.display_name, components))
+            for location, lines in self._get_leftovers_by_location(quants).items()
+        )
+        self.message_post(body=_(
+            'These custom locations could not be archived because they still hold '
+            'components:'
+        ) + '<ul>%s</ul>' % items)
+
+    def _get_leftovers_notification(self, quants):
+        lines = [
+            '%s: %s' % (location.display_name, ', '.join(lines))
+            for location, lines in self._get_leftovers_by_location(quants).items()
+        ]
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
@@ -199,21 +227,6 @@ class MrpProduction(models.Model):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
-
-    def _unset_custom_locations(self):
-        """Archive the custom locations and restore the default source location."""
-        for production in self:
-            production._archive_custom_locations()
-            picking_type = production.picking_type_id
-            default_src = (
-                picking_type.default_location_src_id
-                or picking_type.warehouse_id.lot_stock_id
-            )
-            vals = {field_name: False for field_name, _prefix in production._get_custom_location_specs()}
-            if default_src:
-                vals['location_src_id'] = default_src.id
-            production.write(vals)
-            production._update_draft_raw_moves_location()
 
     # -------------------------------------------------------------------------
     # Custom route
@@ -246,7 +259,7 @@ class MrpProduction(models.Model):
         self.ensure_one()
         warehouse = self.picking_type_id.warehouse_id
         route = self.env['stock.location.route'].sudo().create({
-            'name': "%s: Select components and then produce (%s)" % (warehouse.name, self.name),
+            'name': '%s: Select components and then produce (%s)' % (warehouse.name, self.name),
             'sequence': 1000,
             'company_id': self.company_id.id,
             'warehouse_selectable': True,
@@ -274,15 +287,32 @@ class MrpProduction(models.Model):
         routes.rule_ids.write({'active': False})
         routes.write({'active': False})
 
-    def _archive_custom_locations(self):
-        """Archive the custom locations of the orders that carry no stock."""
-        for production in self:
-            locations = production._get_custom_locations()
-            with_stock = self.env['stock.quant'].sudo().search([
-                ('location_id', 'in', locations.ids),
-                ('quantity', '!=', 0),
-            ]).location_id
-            (locations - with_stock).sudo().write({'active': False})
+    # -------------------------------------------------------------------------
+    # Work orders
+    # -------------------------------------------------------------------------
+
+    def _get_workorder_start_step(self):
+        """Step whose transfer must have delivered components before the work
+        orders of the order can start."""
+        return 'in_process'
+
+    def _check_workorders_can_start(self):
+        for production in self.filtered('custom_location_src_id'):
+            if not production.procurement_group_id:
+                continue
+            step = production._get_workorder_start_step()
+            delivered = self.env['stock.move.line'].sudo().search_count([
+                ('picking_id.group_id', '=', production.procurement_group_id.id),
+                ('picking_id.mrp_step', '=', step),
+                ('state', '=', 'done'),
+                ('qty_done', '>', 0),
+            ])
+            if not delivered:
+                label = dict(self.env['stock.location']._fields['mrp_step'].selection)[step]
+                raise UserError(_(
+                    'The work orders of %(order)s cannot start until at least one '
+                    'component has been delivered in the step "%(step)s".'
+                ) % {'order': production.name, 'step': label})
 
     # -------------------------------------------------------------------------
     # ORM overrides
@@ -290,8 +320,7 @@ class MrpProduction(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        # Call super first so the sequence name (e.g. WH/MO/00001) is already set
-        # before we use it as the location name.
+        # Super first, so the sequence name is already set when used in the locations
         productions = super().create(vals_list)
         productions.filtered(
             lambda p: p._picking_type_uses_custom_location()
@@ -302,7 +331,6 @@ class MrpProduction(models.Model):
     def write(self, vals):
         if 'picking_type_id' not in vals:
             return super().write(vals)
-        # Capture the state before the operation type changes (draft orders only)
         pre_state = {
             production.id: (
                 production._picking_type_uses_custom_location(),
@@ -334,16 +362,20 @@ class MrpProduction(models.Model):
 
     def _action_cancel(self):
         res = super()._action_cancel()
-        self._archive_custom_route()
-        self._archive_custom_locations()
+        custom = self.filtered('custom_location_src_id')
+        custom._archive_custom_route()
+        custom._archive_custom_locations()
         return res
 
     def button_mark_done(self):
         action = super().button_mark_done()
-        done = self.filtered(lambda p: p.state == 'done')
-        done._archive_custom_route()
-        leftovers = done._archive_custom_locations()
-        if leftovers and not isinstance(action, dict):
+        # A dict is a wizard (consumption, backorder...): the order is not closed yet
+        if isinstance(action, dict):
+            return action
+        custom = self.filtered('custom_location_src_id')
+        custom._archive_custom_route()
+        leftovers = custom._archive_custom_locations()
+        if leftovers:
             return self._get_leftovers_notification(leftovers)
         return action
 
