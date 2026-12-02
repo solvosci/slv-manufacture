@@ -1,0 +1,1 @@
+- Fill consumptions and sn/lot numbers of the MO components from the transfers of the custom locations.
