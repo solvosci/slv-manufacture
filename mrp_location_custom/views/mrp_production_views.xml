@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="mrp_production_form_inherit_custom_location" model="ir.ui.view">
-        <field name="name">mrp.production.form.inherit.custom.location</field>
+    <record id="mrp_production_form_view" model="ir.ui.view">
+        <field name="name">mrp.production.form (in mrp_location_custom)</field>
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
@@ -29,6 +29,10 @@
                     readonly="1"
                     attrs="{'invisible': [('custom_location_src_id', '=', False)]}"
                 />
+            </xpath>
+
+            <xpath expr="//page[@name='miscellaneous']/group/group[2]/field[@name='origin']" position="before">
+                <field name="allow_close_with_leftovers"/>
             </xpath>
 
         </field>

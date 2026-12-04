@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools import html_escape
 
 _CUSTOM_LOCATION_STEPS = {
@@ -41,6 +41,13 @@ class MrpProduction(models.Model):
         string='Custom route for this MO',
         copy=False,
         help='When a MO has custom locations, a custom route is required as well.',
+    )
+    allow_close_with_leftovers = fields.Boolean(
+        string='Allow closing with components left',
+        copy=False,
+        groups='mrp.group_mrp_manager',
+        help='If checked, the order can be closed even if components remain in its '
+        'custom locations. Only managers can change it.',
     )
 
     # -------------------------------------------------------------------------
@@ -172,10 +179,7 @@ class MrpProduction(models.Model):
         leftovers = self.env['stock.quant']
         for production in self:
             locations = production._get_custom_locations().filtered('active')
-            quants = self.env['stock.quant'].sudo().search([
-                ('location_id', 'in', locations.ids),
-                ('quantity', '!=', 0),
-            ])
+            quants = production._get_custom_leftover_quants()
             (locations - quants.location_id).sudo().write({'active': False})
             if quants:
                 production._post_leftovers_message(quants)
@@ -227,6 +231,39 @@ class MrpProduction(models.Model):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+
+    def _get_custom_leftover_quants(self):
+        """Quants still held in the active custom locations of the order."""
+        self.ensure_one()
+        locations = self._get_custom_locations().filtered('active')
+        return self.env['stock.quant'].sudo().search([
+            ('location_id', 'in', locations.ids),
+            ('quantity', '!=', 0),
+        ])
+
+    def _check_no_leftovers_to_close(self):
+        """Block the closing while components remain in the custom locations,
+        unless a manager has allowed it. It is called after the closing: the
+        error rolls it back, and only then is the consumption of the order known."""
+        # Orders that create a backorder keep the components for the rest of the units
+        backorder_ids = self.env.context.get('mo_ids_to_backorder') or []
+        errors = []
+        for production in self.filtered(
+            lambda p: p.id not in backorder_ids and not p.sudo().allow_close_with_leftovers
+        ):
+            quants = production._get_custom_leftover_quants()
+            if quants:
+                detail = '\n'.join(
+                    '%s: %s' % (location.display_name, ', '.join(lines))
+                    for location, lines in production._get_leftovers_by_location(quants).items()
+                )
+                errors.append('%s\n%s' % (production.name, detail))
+        if errors:
+            raise ValidationError(_(
+                'The manufacturing order cannot be closed because there are still '
+                'components in its custom locations. Move or return them, or ask a '
+                'manager to allow closing with components left.\n\n%s'
+            ) % '\n\n'.join(errors))
 
     # -------------------------------------------------------------------------
     # Custom route
@@ -373,6 +410,7 @@ class MrpProduction(models.Model):
         if isinstance(action, dict):
             return action
         custom = self.filtered('custom_location_src_id')
+        custom._check_no_leftovers_to_close()
         custom._archive_custom_route()
         leftovers = custom._archive_custom_locations()
         if leftovers:
