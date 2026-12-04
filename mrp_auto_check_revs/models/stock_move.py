@@ -12,6 +12,14 @@ class StockMove(models.Model):
             return self.product_id.type == 'product'
         return True
 
+    def _fill_consumption(self):
+        self._action_assign()
+        lines = self.move_line_ids.filtered(
+            lambda l: l.state not in ('done', 'cancel') and l.qty_done < l.product_uom_qty
+        )
+        for line in lines:
+            line.qty_done = line.product_uom_qty
+
     def _get_production_raw_moves(self):
         raw_moves = self.browse()
         visited = self.browse()

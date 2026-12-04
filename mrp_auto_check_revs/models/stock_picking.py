@@ -29,4 +29,6 @@ class StockPicking(models.Model):
             # this avoids errors in case the module is not installed.
             if review_field in raw_moves._fields:
                 raw_moves.write({review_field: True})
+            if step == 'post_prod':
+                raw_moves._fill_consumption()
         return res
