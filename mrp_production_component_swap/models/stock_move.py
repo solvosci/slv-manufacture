@@ -24,7 +24,7 @@ class StockMove(models.Model):
             "domain": [("type", "=", "consu")],
             "context": {
                 "search_default_categ_id": self.product_id.categ_id.id,
-                "search_default_group_by_product_tmpl_id": 1,
+                "search_default_product_tmpl_id": self.product_id.product_tmpl_id.id,
                 "location": self.location_id.id,
                 "component_swap_move_id": self.id,
             },
@@ -51,4 +51,12 @@ class StockMove(models.Model):
         move_vals = production._get_move_raw_values(
             product, 0, product.uom_id, operation_id=self.operation_id.id
         )
+        sequence = 0
+        for move in production.move_raw_ids.sorted(lambda m: (m.sequence, m.id)):
+            sequence += 1
+            if move.sequence != sequence:
+                move.sequence = sequence
+            if move == self:
+                sequence += 1
+                move_vals["sequence"] = sequence
         production.write({"move_raw_ids": [Command.create(move_vals)]})
