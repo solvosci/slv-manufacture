@@ -1,13 +1,4 @@
 <odoo>
-    <report
-        id="weight_record_xlsx_report"
-        string="Weight Record XLSX"
-        model="mdc.weight.record.report.wizard"
-        report_type="xlsx"
-        name="mdc_weight_mgmt.mdc_weight_report_xlsx"
-        file="Weight_Record_XLSX"
-    />
-
     <record id="action_mdc_weight_report_xlsx" model="ir.actions.report">
         <field name="name">Weight Report</field>
         <field name="model">mdc.weight.record.report.wizard</field>
