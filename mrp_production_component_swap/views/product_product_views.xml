@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_product_view_list_component_swap" model="ir.ui.view">
+        <field name="name">product.product.list.component.swap</field>
+        <field name="model">product.product</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="display_name" string="Product"/>
+                <field name="categ_id" readonly="1"/>
+                <field name="qty_available" string="On Hand" readonly="1"/>
+                <field name="virtual_available" string="Forecasted" readonly="1"/>
+                <field name="uom_id" readonly="1" groups="uom.group_uom"/>
+                <button name="action_substitute_production_component" type="object"
+                        string="Substitute" icon="fa-exchange" class="btn-primary"/>
+                <button name="action_add_production_component" type="object"
+                        string="Add" icon="fa-plus" class="btn-secondary"/>
+            </list>
+        </field>
+    </record>
+</odoo>
