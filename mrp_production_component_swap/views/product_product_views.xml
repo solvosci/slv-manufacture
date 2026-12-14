@@ -12,7 +12,8 @@
                 <field name="virtual_available" string="Forecasted" readonly="1"/>
                 <field name="uom_id" readonly="1" groups="uom.group_uom"/>
                 <button name="action_substitute_production_component" type="object"
-                        string="Substitute" icon="fa-exchange" class="btn-primary"/>
+                        string="Substitute" icon="fa-exchange" class="btn-primary"
+                        invisible="context.get('component_swap_hide_substitute')"/>
                 <button name="action_add_production_component" type="object"
                         string="Add" icon="fa-plus" class="btn-secondary"/>
             </list>

@@ -11,7 +11,9 @@
     "depends": ["mrp"],
     "data": [
         "views/product_product_views.xml",
+        "views/stock_quant_views.xml",
         "views/mrp_production_views.xml",
+        "views/stock_picking_views.xml",
     ],
     "installable": True,
     "application": False,
