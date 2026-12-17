@@ -4,8 +4,8 @@
     "name": "MRP Productions - Replenish components on return",
     "summary": """
         Replenishes the first transfer of the manufacturing route when
-        components are returned to a review location, rebuilding the
-        following steps of the route when needed
+        components are returned to a review location. The location is checked
+        on the return transfer, not on each move
     """,
     "author": "Solvos",
     "license": "LGPL-3",
